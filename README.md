@@ -250,3 +250,7 @@ for (let i = 0; i < 60 * 8; i++) {
 - [tests/browser.js](tests/browser.js) 供 Playwright CLI 使用。先启动服务，在全新测试会话中运行 `playwright-cli open http://127.0.0.1:8956/`，接着运行 `playwright-cli run-code --filename=tests/browser.js`。该测试会操作驾驶设置并在本地生成行程。
 
 声音在本地实时合成，示例 WAV 由 [渲染脚本](examples/render.cjs) 生成。运行时无需第三方声浪网站的录音、账号或接口。分发包不包含第三方预览音频或驾驶数据。车型为概念配置，音色、速度、增压和成绩用于体验与联调，未经实车标定。车库、片段和分享使用本地存储、导入导出与系统分享。没有接入第三方账号、付费授权、邀请奖励、邮件或云端托管业务。
+
+## 开源许可
+
+PulseBench 采用 [MIT 许可证](LICENSE)。你可以使用、修改、分发和商用本软件。复制或分发软件的全部或实质性部分时，须保留版权声明和许可声明。
