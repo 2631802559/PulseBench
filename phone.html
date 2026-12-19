@@ -1,0 +1,21 @@
+<!doctype html>
+<html lang="zh-CN">
+<head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>PulseBench 控制器</title>
+<link rel="stylesheet" href="phone.css"><link rel="icon" href="mark.svg"><script defer src="phone.js"></script></head>
+<body>
+<header><img src="mark.svg" width="38" height="38" alt="">PulseBench</header>
+<p role="status" id="status">正在连接</p>
+<section aria-label="模拟仪表">
+ <div><strong id="speed">—</strong><span id="unit">km/h</span></div>
+ <b id="gear">—</b><div><strong id="rpm">—</strong><span>RPM</span></div>
+</section>
+<main>
+<button id="down">− 降挡</button><button id="up">+ 升挡</button>
+<button id="auto">自动</button><button id="neutral">空挡</button>
+<button id="brake">刹车</button><button id="gas">按住加速</button>
+<button id="valve">换气</button><button id="pop">回火</button>
+<button id="rev">按住轰油</button><button id="dim">暗屏</button>
+</main><p>在电脑上启动引擎并选择「外部数据」。请在安全静止环境使用。</p>
+<button id="show" hidden>轻触恢复</button>
+</body></html>

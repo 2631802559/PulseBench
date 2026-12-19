@@ -1,0 +1,195 @@
+<!doctype html>
+<html lang="zh-CN">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<meta name="theme-color" content="#171a1b">
+<title>PulseBench · 驾驶模拟台</title>
+<link rel="icon" href="mark.svg">
+<link rel="stylesheet" href="style.css">
+<script defer src="engine.js"></script>
+<script defer src="drive.js"></script>
+<script defer src="ui.js"></script>
+<script defer src="garage.js"></script>
+<script defer src="inputs.js"></script>
+<script defer src="clips.js"></script>
+<script defer src="languages.js"></script>
+<script defer src="extras.js"></script>
+</head>
+<body>
+<header><div class="wrap row">
+  <div class="brand"><img src="mark.svg" width="41" height="40" alt="">PulseBench<span>驾驶模拟台</span></div>
+  <nav>
+    <button data-open="garage"><svg viewBox="0 0 24 24"><path d="M3 20V8l9-5 9 5v12M7 20V10h10v10M7 14h10M7 17h10"/></svg>车库</button>
+    <button data-open="clips"><svg viewBox="0 0 24 24"><circle cx="12" cy="12" r="9"/><circle cx="12" cy="12" r="4" fill="currentColor"/></svg><span id="recordLabel">录音</span></button>
+    <button data-open="inputs"><svg viewBox="0 0 24 24"><path d="M9 16l-2 2a4 4 0 0 1-5-6l4-4a4 4 0 0 1 6 1m3-1 2-2a4 4 0 0 1 5 6l-4 4a4 4 0 0 1-6-1M8 16l8-8"/></svg>连接</button>
+    <button data-open="settings"><svg viewBox="0 0 24 24"><path d="M3 7h4m4 0h10M3 17h10m4 0h4"/><circle cx="9" cy="7" r="2.3"/><circle cx="15" cy="17" r="2.3"/></svg>设置</button>
+  </nav>
+</div></header>
+<div id="compactDash" hidden aria-hidden="true">
+  <span><b id="miniSpeed">0</b> <small id="miniUnit">km/h</small></span>
+  <b id="miniGear">D1</b><span><b id="miniRpm">0</b> <small>RPM</small></span>
+</div>
+<main class="wrap">
+ <section class="display">
+   <div class="row topline"><span class="tag"><i></i><span id="state" role="status">待启动</span></span><button id="label" class="mono" aria-label="选择引擎"></button></div>
+   <div class="dial">
+     <svg id="scale" viewBox="0 0 460 352" aria-hidden="true"></svg>
+     <div class="digits"><strong id="speed">0</strong><button id="unit" title="点击切换速度单位">km/h</button></div>
+     <div class="engineData"><b id="gear">D1</b><span><b id="rpm">0</b> RPM</span></div>
+     <button id="power"><svg viewBox="0 0 24 24"><path d="M12 2v10M6 5.5a9 9 0 1 0 12 0"/></svg><span>启动引擎</span></button>
+   </div>
+   <div class="trip">
+    <div><small>本次里程</small><span><b id="distance">0.00</b> <em id="distanceUnit">km</em></span></div>
+    <div><small>最高时速</small><span><b id="peak">0</b> <em id="peakUnit">km/h</em></span></div>
+    <div><small id="sprintUnit">0–100 km/h</small><span><b id="sprint">—</b> s</span></div>
+    <div><small>增压</small><span><b id="boost">0.00</b> bar</span></div>
+   </div>
+   <div class="scope">
+     <div class="row"><span id="motion" role="status">准备就绪</span><span id="level" class="mono">−∞ dBFS</span></div>
+     <canvas id="wave" height="96" aria-label="实时声浪波形"></canvas>
+   </div>
+ </section>
+ <section class="controls">
+   <div class="car row">
+     <button id="prev" aria-label="上一款引擎">‹</button>
+     <button id="choose"><span id="code">V6</span><span><b id="carName"></b><small id="limit"></small></span></button>
+     <button id="next" aria-label="下一款引擎">›</button>
+     <button id="test" aria-pressed="false"><svg viewBox="0 0 24 24"><path d="M6 4v16l13-8z"/></svg><span>试听 3 秒</span></button>
+   </div>
+   <div class="tabs row">
+    <button data-tab="run" aria-pressed="true">驾驶</button>
+    <button data-tab="bank" aria-pressed="false">引擎 <small id="total">30</small></button>
+    <button data-tab="sound" aria-pressed="false">排气与音效</button>
+   </div>
+   <div id="run" class="pane">
+    <div class="row formLine"><h2>驾驶模式</h2><div class="switch" id="styles"><button data-v="comfort">舒适</button><button data-v="sport">运动</button><button data-v="track">赛道</button></div></div>
+    <div class="row formLine"><h2>变速箱</h2><div class="switch" id="shifter"><button data-v="auto">自动</button><button data-v="manual">手动</button><button data-v="neutral">空挡</button></div></div>
+    <div class="paddles">
+      <button id="down"><b>−</b> 降挡 <kbd>Q</kbd></button>
+      <button id="up"><b>+</b> 升挡 <kbd>E</kbd></button>
+    </div>
+    <div class="pedals">
+      <label>油门开度<input type="range" min="0" max="100" value="0" id="gas"><output for="gas">0%</output></label>
+      <div class="row two">
+       <button id="brake">刹车 <kbd>S</kbd></button>
+       <button id="pedal"><svg viewBox="0 0 24 24"><path d="m4 18 5-12m1 12 5-12m1 12 5-12"/></svg>按住加速 <kbd>空格</kbd></button>
+      </div>
+      <div class="row three">
+       <button id="rev">轰油门 <kbd>R</kbd></button>
+       <button id="valve">换气 <kbd>F</kbd></button>
+       <button id="pop">回火 <kbd>P</kbd></button>
+      </div>
+    </div>
+    <div class="driveTools row"><button id="connection" data-open="inputs">模拟驾驶</button>
+     <button id="roadTest" aria-pressed="false"><svg viewBox="0 0 24 24"><path d="M3 21V4m0 1 6-2 6 3 6-2v11l-6 2-6-3-6 2"/></svg><span>自动试驾</span></button>
+    </div>
+   </div>
+   <div id="bank" class="pane" hidden>
+     <div class="row bankHead">
+       <div class="switch" id="categories" role="group" aria-label="车辆类型">
+        <button data-v="car">汽车 <small id="carCount"></small></button>
+        <button data-v="moto">摩托车 <small id="motoCount"></small></button>
+       </div>
+       <button class="text" data-open="garage">车型库 ›</button></div>
+     <div id="models" class="models" role="group" aria-label="引擎声型"></div>
+     <div class="detail"><span id="sound"></span><span id="spec"></span></div>
+     <div id="ignition" hidden>
+       <span>点火间隔</span><div id="firingStrip" aria-hidden="true"></div><b id="angles"></b>
+     </div>
+     <button class="wide" data-go="run">返回驾驶</button>
+   </div>
+   <div id="soundPanel" class="pane" hidden>
+    <div class="row formLine"><h2>排气</h2><div id="exhaust" class="switch"><button data-v="stock">原厂</button><button data-v="sport">运动</button><button data-v="open">直通</button></div></div>
+    <div class="tuning">
+      <label>低频厚度<input type="range" id="body" value="60"><output for="body">60%</output></label>
+      <label>高频亮度<input type="range" id="edge" value="42"><output for="edge">42%</output></label>
+      <label>进气声<input type="range" id="intake" value="62"><output for="intake">62%</output></label>
+      <label>换气泄压<input type="range" id="airValve" value="85"><output for="airValve">85%</output></label>
+      <label>收油回火<input type="range" id="pops" value="55"><output for="pops">55%</output></label>
+    </div>
+    <div class="checks">
+     <label><input type="checkbox" id="match" checked>降挡补油</label>
+     <label><input type="checkbox" id="changes" checked>换挡声</label>
+     <label><input type="checkbox" id="cam" checked>高转气门</label>
+     <label><input type="checkbox" id="turbo">加装涡轮音</label>
+     <label><input type="checkbox" id="space">隧道混响</label>
+     <label><input type="checkbox" id="startSound" checked>点火音</label>
+    </div>
+    <div class="row"><button id="reset" class="text">重置音效</button><button class="text" data-go="run">返回驾驶 ›</button></div>
+   </div>
+   <div class="volume"><label>主音量<input type="range" id="volume" value="36"><output for="volume">36%</output></label></div>
+ </section>
+</main>
+<div id="toast" role="status" hidden></div>
+<pre hidden id="debug"></pre>
+<div id="dimScreen" hidden><button id="undim">轻触恢复</button></div>
+<dialog id="failure">
+ <h2>发动机过热停机</h2>
+ <p>低挡持续触发转速限制。重启后将恢复自动挡。</p>
+ <button id="repair" class="primary">重启引擎</button>
+</dialog>
+<dialog id="garage"><form method="dialog" class="row dialogHead"><h2>我的车库</h2><button aria-label="关闭">×</button></form>
+<div class="switch" id="garageTabs"><button data-v="fleet">车型库</button><button data-v="own">自建车型</button><button data-v="history">行程记录</button></div>
+<div id="fleet">
+<div id="fleetTypes" class="switch" role="group" aria-label="车辆类型"><button data-v="all">全部车型</button><button data-v="car">汽车</button><button data-v="moto">摩托车</button></div>
+<div class="row filters"><input type="search" id="search" aria-label="搜索车型" placeholder="名称、排量、声型、挡位"><select id="fuel" aria-label="动力类型"><option value="">全部动力</option><option value="petrol">燃油</option><option value="hybrid">混动</option><option value="electric">电驱模拟</option><option value="saved">我的车型</option></select></div>
+<p id="fleetInfo"></p><div class="list" id="cars"></div></div>
+<form id="own" hidden>
+<div class="fields">
+<label>名称<input id="customName" maxlength="26" required placeholder="我的新车"></label>
+<label>引擎<select id="customModel"></select></label>
+<label>动力<select id="customFuel"><option value="petrol">燃油</option><option value="hybrid">混动</option><option value="electric">电驱模拟</option></select></label>
+<label>挡位数<select id="gears"><option>4</option><option>5</option><option selected>6</option><option>7</option><option>8</option></select></label>
+<label>车重 kg<input type="number" id="mass" min="450" max="5000" required></label>
+<label id="riderField" hidden>骑手体重 kg<input type="number" id="rider" min="30" max="200" disabled required></label>
+<label>扭矩 N·m<input type="number" id="torque" min="50" max="2000" required></label>
+<label>终传比<input type="number" id="finalDrive" min="1.5" max="12" step=".01" required></label>
+<label>轮胎半径 m<input type="number" id="radius" min=".2" max=".55" step=".001" required></label>
+<label>风阻面积 m²<input type="number" id="area" min=".25" max="2.5" step=".01" required></label>
+<label>限速 km/h · 0 不限<input type="number" id="top" min="0" max="500" required></label>
+</div><button class="primary">保存并驾驶</button></form>
+<div id="history" hidden><p>熄火时在本机保存行程。速度单位跟随仪表。</p><div id="trips" class="list"></div><div class="row"><button id="exportTrips">导出记录</button><button id="wipeTrips">清空记录</button></div></div>
+</dialog>
+<dialog id="clips"><form method="dialog" class="row dialogHead"><h2>录音与剪辑</h2><button aria-label="关闭">×</button></form>
+<div class="row"><button class="primary" id="record">开始录音</button><span class="mono" id="clock">00:00</span></div>
+<p id="clipStatus" role="status">只录制合成立体声，最长 90 秒。关闭面板可继续驾驶。</p>
+<div id="editClip" hidden>
+ <input id="clipName" aria-label="片段名称" maxlength="40">
+ <canvas id="clipWave" width="760" height="110" aria-label="录音波形"></canvas>
+ <label>起点<input id="from" type="range" min="0" step=".01" value="0"><output>0 s</output></label>
+ <label>终点<input id="to" type="range" min="0" step=".01" value="1"><output>1 s</output></label>
+ <div class="actions"><button id="listen">试听</button><button id="saveClip">保存剪辑</button><button id="wav">下载 WAV</button><button id="share">分享</button></div>
+ <div class="row video"><select id="art" aria-label="视频风格"><option value="bars">频谱</option><option value="line">波形</option></select><input type="color" value="#ff692d" id="accent" aria-label="视频颜色"><button id="movie">生成视频</button></div>
+ <a hidden id="movieLink" download="PulseBench.webm">下载视频</a>
+</div><h3>我的片段</h3><div class="list" id="myClips"></div>
+</dialog>
+<dialog id="inputs"><form method="dialog" class="row dialogHead"><h2>输入与连接</h2><button aria-label="关闭">×</button></form>
+<div id="source" class="actions"><button data-v="sim">模拟驾驶</button><button data-v="gps">GPS 时速</button><button data-v="motion">手机感应</button><button data-v="remote">外部数据</button></div>
+<p id="inputStatus" role="status"></p>
+<p>仅在安全静止状态操作。GPS 只在本地计算速度，行程不存储位置。</p>
+<div id="sensors"><label>灵敏度<input id="sensitivity" type="range" min="10" max="100" value="50"><output>50%</output></label>
+<label>响应提前量<input id="lead" type="range" min="0" value="20"><output>20%</output></label>
+<div class="actions"><button id="cal">重新校准</button><button id="clearCal">清除校准</button></div></div>
+<details><summary>手机与车机配对</summary><p id="pairInfo"></p>
+<div id="pairActions" class="actions"><button id="pair">生成配对码</button><button id="unpair">断开</button></div>
+<img hidden id="qr" alt="手机控制器二维码" width="200" height="200"><a id="pairHref"></a></details>
+<details><summary>本机 HTTP 与网页接入</summary>
+<p>双击 start.bat 启动服务，打开「外部数据」并启动引擎。以每秒 10 到 30 帧发送 JSON。断流一秒后静音。</p>
+<pre id="endpoint"></pre><p>speed 使用 km/h，gear 为挡位，0 表示空挡。可以用转速和油门兼容旧接口，或只发时速和油门让模拟器自动换挡。</p>
+<p>只发送踏板输入时，用 /v1/control 传油门和刹车。响应中的 dashboard 返回模拟时速、挡位和转速。停止发送约半秒后静音。</p>
+<pre id="jsSample"></pre></details>
+</dialog>
+<dialog id="settings"><form method="dialog" class="row dialogHead"><h2>设置</h2><button aria-label="关闭">×</button></form>
+<div class="row formLine"><h2>主题</h2><div id="theme" class="switch"><button data-v="auto">系统</button><button data-v="light">浅色</button><button data-v="dark">深色</button></div></div>
+<div class="row formLine"><h2>速度单位</h2><div id="units" class="switch"><button data-v="km">km/h</button><button data-v="mi">mph</button></div></div>
+<div class="row formLine"><h2>模拟限速</h2><div class="cap"><input type="number" id="maxSpeed" min="0" max="500" step="1" value="0" aria-label="最高时速"> km/h</div></div><p id="capHint">填 0 跟随车型设置。限速只影响模拟驾驶。</p>
+<div class="row formLine"><h2>语言</h2><select id="language" aria-label="语言"><option value="zh">简体中文</option><option value="en">English</option><option value="de">Deutsch</option><option value="fr">Français</option><option value="es">Español</option><option value="it">Italiano</option><option value="nl">Nederlands</option><option value="tr">Türkçe</option><option value="ar">العربية</option></select></div>
+<div class="checks"><label><input type="checkbox" id="damage">模拟过热停机</label><label><input type="checkbox" id="debugOn">调试仪表</label><label><input type="checkbox" id="keepAwake">屏幕常亮</label></div>
+<div class="actions"><button id="dim">暗屏模式</button><button id="install">安装应用</button><button id="sendSetting">分享配置</button></div>
+<div class="actions"><button id="backup">备份车库与设置</button><button id="restore">导入配置</button><input id="pickFile" type="file" accept=".json,application/json" hidden></div>
+<p id="installHint"></p><details><summary>驾驶帮助与更新记录</summary>
+<p>「自动试驾」会起步、升挡、收油和刹停。按油门、刹车或拨片可随时接管。原地试听时，车速保持不变。</p>
+<p>空格或 W 加速，S 刹车，Q / E 降挡与升挡，R 原地轰油门，F 换气，P 回火。拨片会切换到手动挡。手动低挡长时间撞限转可触发过热模拟。</p><p>3.1 · 新增 12 款摩托车引擎、36 套车型配置和可调骑手体重。</p><p>3.0 · 重做 18 款引擎的点火、进排气、换挡和收油声。新增立体声录音与导出。</p><p>2.2 · 新增涡轮直五、涡轮双转子和涡轮水平四缸，共 18 种声型、126 套车型配置。</p><p>2.1 · 增加自动试驾、手机仪表与 0–60 mph 计时。</p><p>2.0 · 新增动态时速、挡位、补油、声效、行程、录音和多种输入。1.1 · 引擎扩展至 15 款。</p></details>
+</dialog>
+</body></html>

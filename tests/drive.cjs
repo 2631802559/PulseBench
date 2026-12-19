@@ -1,0 +1,141 @@
+const assert=require('node:assert/strict');
+require('../engine.js');
+require('../drive.js');
+const run=(s,time,inputs)=>{for(let i=0;i<Math.round(time*60);i++)s.step(1/60,inputs)};
+const d=new DriveSim();
+const gas={throttle:1},brake={brake:1};
+d.transmission('neutral');
+run(d,3,gas);
+assert.equal(d.kmh,0);
+assert(d.rpm>d.spec.limit*.98);
+d.transmission('manual');
+run(d,1.45,gas);
+const before=d.rpm;
+assert(d.shift(1));
+run(d,.1,gas);
+assert(d.cut);
+run(d,.25,gas);
+const after=d.rpm;
+assert(before>after);
+assert(d.shift(-1));
+run(d,.1,{});
+assert(d.blipping);
+run(d,.25,{});
+assert(d.rpm>after);
+console.log('up, down',before,after,d.rpm,d.kmh);
+d.shift(1);
+run(d,3,gas);
+assert(!d.shift(-1));
+assert(d.drain().some(e=>e.type==='overrev'));
+d.reset();
+d.failureEnabled=true;
+run(d,10,gas);
+assert.equal(d.failed,true);
+assert.equal(d.frame().rpm,0);
+const follow=new DriveSim();
+run(follow,.1,{kmh:135});
+assert.equal(follow.sprint,null);
+assert.equal(follow.sprint60,null);
+run(follow,.1,{kmh:0});
+run(follow,.1,{kmh:2});
+run(follow,.1,{kmh:130});
+assert.equal(follow.sprint,null);
+follow.reset();
+for(let kmh=0;kmh<120;kmh++)run(follow,.05,{kmh});
+assert(Math.abs(follow.sprint-4.95)<.02);
+assert(follow.sprint60>4.7 && follow.sprint60<follow.sprint);
+const lift=new DriveSim('turbo4');
+run(lift,1,{kmh:65,gear:2,throttle:1});
+run(lift,.8,{kmh:64,throttle:0});
+assert.equal(lift.gear,2,'Lift-off should not force a cruising upshift');
+const observed=new DriveSim('turbo5');
+run(observed,.5,{kmh:75,gear:4,throttle:.7});
+assert.equal(observed.count,0);
+run(observed,.1,{kmh:75,gear:3});
+assert.equal(observed.gearText,'M3');
+assert.equal(observed.blipping,true);
+run(observed,.5,{kmh:75,gear:3});
+assert.equal(observed.count,1);
+assert.equal(observed.blipping,false);
+run(observed,.06,{kmh:75,gear:4});
+assert.equal(observed.frame().cut,true);
+run(observed,.2,{kmh:75,gear:0});
+assert.equal(observed.frame().gear,0);
+assert.equal(observed.gearText,'N');
+run(observed,.3,{rev:true});
+assert.equal(observed.frame().gear,0);
+assert.equal(observed.gearText,'N');
+assert.deepEqual(Object.keys(DriveSim.defaults),Object.keys(PulseBench.models));
+const bikes=DriveSim.presets.filter(c=>PulseBench.models[c.model].category==='moto');
+assert.equal(DriveSim.presets.length-bikes.length,126);
+assert.equal(bikes.length,36);
+for(const car of bikes){
+  assert(!DriveSim.validate({...car,rider:-2}));
+  assert(DriveSim.validate({...car,rider:130}));
+  for(let gears=4;gears<=8;gears++){
+    const sim=new DriveSim(car.model);
+    sim.setCar({...car,gears});
+    assert.equal(sim.ratios.length,gears);
+    for(let g=1;g<gears;g++)assert(sim.ratios[g-1]>sim.ratios[g]);
+  }
+}
+for(const mode in DriveSim.modes)for(const car of bikes) {
+  const sim=new DriveSim(car.model);
+  sim.setCar(car);
+  sim.mode=mode;
+  let t=0;
+  while(t<8&&sim.kmh<sim.demoSpeed-.15){
+    sim.step(1/60,{throttle:Math.min(1,t*2.5)});
+    t+=1/60;
+  }
+  assert(sim.gear>1,car.id+' '+mode+' never upshifted on demo');
+  run(sim,1.35,{});
+  run(sim,12,{brake:.7});
+  assert(sim.v===0&&sim.gear===1,car.id+' failed to stop');
+}
+const light=new DriveSim('moto125'),heavy=new DriveSim('moto125');
+heavy.setCar({...heavy.car,rider:130});
+run(light,5,gas);
+run(heavy,5,gas);
+assert(light.kmh>heavy.kmh+4,'rider weight has no effect');
+const quick=new DriveSim('motoI4');
+quick.transmission('manual');
+run(quick,3,gas);
+assert(quick.shift(1));
+run(quick,.035,gas);
+assert(quick.cut);
+run(quick,.055,gas);
+assert(!quick.cut && !quick.shiftState);
+assert(quick.shift(-1));
+run(quick,.045,{});
+assert(quick.blipping);
+run(quick,.13,{});
+assert(!quick.blipping);
+run(quick,2,gas);
+assert(quick.shift(1));
+run(quick,2,gas);
+assert(!quick.shift(-1),'no overrev protection on bikes');
+const records=[];
+for(const car of DriveSim.presets){
+  for(const mode in DriveSim.modes){
+    const s=new DriveSim();
+    s.setCar(car);
+    s.mode=mode;
+    run(s,17,gas);
+    if(car.model==='moto125'){
+      assert(s.gear>=4&&s.kmh>80&&s.km>0,car.id+mode+' '+s.kmh);
+      if(s.peak<100)assert.equal(s.sprint,null);
+    }else assert(s.gear>=2 && s.kmh>=100 && s.km>0 && s.sprint>s.sprint60 && s.sprint60>0,car.id+mode+' '+s.kmh);
+    assert(s.rpm<=s.spec.limit && s.kmh<=550);
+    if(mode==='sport' && car.id.endsWith('-0')) records.push([car.model,s.gear,s.kmh.toFixed(1),s.sprint?.toFixed(2)??"—"]);
+    const v=s.v;
+    run(s,1,{});
+    assert(s.v<v);
+    run(s,15,brake);
+    assert.equal(s.v,0);
+    assert.equal(s.gear,1,car.id+mode);
+    assert(s.drain().some(e=>e.type==='down'));
+  }
+}
+console.table(records);
+console.log(DriveSim.presets.length*3,'acceleration / coast / stop cases OK');
