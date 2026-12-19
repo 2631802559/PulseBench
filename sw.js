@@ -1,5 +1,5 @@
 'use strict';
-const version='pulsebench-v3.1.2';
+const version='pulsebench-v3.1.3';
 const shell=['./','index.html','motorcycles.html','style.css','mark.svg','app.webmanifest','icon-192.png','icon-512.png',
   'engine.js','drive.js','ui.js','garage.js','inputs.js','clips.js','recorder.js','extras.js','languages.js'];
 self.addEventListener('install',event=>{

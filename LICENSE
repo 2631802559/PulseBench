@@ -1,21 +1,101 @@
-MIT License
+PulseBench 非商业使用与署名许可协议 1.0
+PulseBench Noncommercial Use and Attribution License 1.0
 
 Copyright (c) 2026 2631802559
+https://github.com/2631802559/PulseBench
 
-Permission is hereby granted, free of charge, to any person obtaining a copy
-of this software and associated documentation files (the "Software"), to deal
-in the Software without restriction, including without limitation the rights
-to use, copy, modify, merge, publish, distribute, sublicense, and/or sell
-copies of the Software, and to permit persons to whom the Software is
-furnished to do so, subject to the following conditions:
+一、适用范围
 
-The above copyright notice and this permission notice shall be included in all
-copies or substantial portions of the Software.
+本协议适用于随附本协议的 PulseBench 版本中，权利人有权许可的源代码、
+程序、文档、图形和示例音频（以下称“本项目”）。第三方材料按其各自
+条款处理。本协议不改变先前已授予的许可，包括 3.1.2 的 MIT 授权，
+也不限制适用法律允许无需许可进行的行为。
 
-THE SOFTWARE IS PROVIDED "AS IS", WITHOUT WARRANTY OF ANY KIND, EXPRESS OR
-IMPLIED, INCLUDING BUT NOT LIMITED TO THE WARRANTIES OF MERCHANTABILITY,
-FITNESS FOR A PARTICULAR PURPOSE AND NONINFRINGEMENT. IN NO EVENT SHALL THE
-AUTHORS OR COPYRIGHT HOLDERS BE LIABLE FOR ANY CLAIM, DAMAGES OR OTHER
-LIABILITY, WHETHER IN AN ACTION OF CONTRACT, TORT OR OTHERWISE, ARISING FROM,
-OUT OF OR IN CONNECTION WITH THE SOFTWARE OR THE USE OR OTHER DEALINGS IN THE
-SOFTWARE.
+二、非商业使用
+
+遵守本协议的前提下，权利人授予你全球范围、免费、非独占的许可，
+允许你仅为非商业目的使用、运行、复制、修改、展示、托管和分发本项目
+的全部或部分，包括修改版。
+
+未经权利人另行书面许可，不得将本项目直接或间接用于获取商业利益、
+商业推广或获取报酬。例如，不得出售或出租本项目，将其集成到商业产品、
+付费服务或客户交付物中，或将其用于经营活动、带广告收益的应用、
+商业宣传、付费内容或变现视频。免费提供给用户也可能属于商业用途。
+标注来源不等于获得商业许可。
+
+三、标注来源
+
+使用本项目须保留版权和许可声明，并以清晰可见的方式注明项目名、
+作者和原始仓库链接。可直接使用以下署名，或用含有相同信息的等效格式。
+
+PulseBench © 2026 2631802559
+https://github.com/2631802559/PulseBench
+
+1. 仅在本地个人使用时，保留随附的署名和本协议即可，无需公开发布。
+2. 集成到网站、应用或其他项目时，在用户易于找到的界面、关于页或
+   鸣谢页显示署名。没有界面时，在随附文档中显示署名。
+3. 公开展示、播放或发布使用本项目制作的演示、音频或视频时，在作品、
+   片尾、发布说明或随附署名中注明来源。此署名条件不转移你对自己
+   创作内容的权利。
+4. 分发源代码、程序、示例素材或修改版时，须随附本协议及署名。
+   分发修改版时须说明改动，不得暗示原作者发布或认可了该修改版。
+
+四、其他条款
+
+违反本协议时，本协议授予的许可自动终止。除明确授予的权利外，
+权利人保留其他权利。在适用法律允许的范围内，本项目按现状提供，
+不提供任何明示或默示担保，权利人和贡献者不对因使用本项目产生的
+损失承担责任。中英文文本如有不一致，以中文为准。
+
+English translation
+
+1. Scope
+
+This license covers the code, software, documentation, graphics and sample
+audio in versions of PulseBench accompanied by this license, to the extent
+the licensor may license them (the Project). Third-party material is subject
+to its own terms. This license does not change earlier grants, including the
+MIT grant for 3.1.2, or restrict acts permitted by law without permission.
+
+2. Noncommercial use
+
+Subject to these terms, you receive a worldwide, royalty-free, nonexclusive
+license to use, run, copy, modify, display, host and distribute all or part
+of the Project, including modified versions, solely for noncommercial purposes.
+
+Without separate written permission from the rights holder, you may not use
+the Project directly or indirectly for commercial advantage, commercial
+promotion or compensation. Examples include sale or rental, commercial
+products, paid services, client deliverables, business operations, ad-supported
+apps, commercial promotions, paid content and monetized videos. Free access
+for end users does not by itself make a use noncommercial. Attribution does
+not grant commercial permission.
+
+3. Attribution
+
+Keep the copyright and license notices. Clearly credit the project, author
+and original repository using the following credit or an equivalent format.
+
+PulseBench © 2026 2631802559
+https://github.com/2631802559/PulseBench
+
+a. For private local use, keep the supplied credit and this license. No public
+   announcement is required.
+b. For integration into a website, app or other project, display the credit
+   in an accessible interface, About or Credits page, or in accompanying
+   documentation if there is no interface.
+c. When publicly showing, playing or publishing demos, audio or video made
+   using the Project, credit the source in the work, end credits, publication
+   description or accompanying credits. This condition does not transfer
+   ownership of your original content.
+d. Include this license and the credit when distributing source, software,
+   sample assets or modified versions. Identify changes and avoid implying
+   release or endorsement by the original author.
+
+4. Other terms
+
+Permissions under this license terminate automatically upon violation.
+All rights not expressly granted are reserved. To the extent permitted by
+law, the Project is provided as is, without express or implied warranties,
+and the rights holder and contributors are not liable for losses arising
+from its use. In case of inconsistency, the Chinese text prevails.

@@ -1,4 +1,6 @@
-# PulseBench 3.1.2 · 驾驶模拟台
+# PulseBench 3.1.3 · 驾驶模拟台
+
+**仅限非商业使用，须标注来源。** [查看许可与署名方式](#使用许可与署名) · [License](LICENSE)
 
 解压后在新版 Chrome 或 Edge 打开 [index.html](index.html)，直接点 **自动试驾**。已有车库时可选「引擎 → 涡轮直五 → 返回驾驶」。先调低音量，观察起步、升挡、收油换气、降挡补油和刹停。试驾结束后引擎保持怠速，点「停止引擎」保存这次行程。
 
@@ -168,7 +170,7 @@
 
 ## 嵌入自己的网页
 
-按顺序加载 [engine.js](engine.js) 与 [drive.js](drive.js)。以下示例可保存到这两个脚本所在目录的 HTML 文件里。点启动并拖动滑块，时速、转速、换挡和合成声音会一起变化。
+非商业网页可按顺序加载 [engine.js](engine.js) 与 [drive.js](drive.js)。请保留示例中的署名，或在关于页或鸣谢页[标注来源](#使用许可与署名)。将以下示例保存到这两个脚本所在目录的 HTML 文件里。点启动并拖动滑块，时速、转速、换挡和合成声音会一起变化。
 
 ```html
 <!doctype html>
@@ -177,6 +179,7 @@
 <label>油门 <input id="throttle" type="range" value="0"></label>
 <label>刹车 <input id="brake" type="range" value="0"></label>
 <output id="dash"></output>
+<p><a href="https://github.com/2631802559/PulseBench">PulseBench © 2026 2631802559</a></p>
 <script src="./engine.js"></script>
 <script src="./drive.js"></script>
 <script>
@@ -251,6 +254,18 @@ for (let i = 0; i < 60 * 8; i++) {
 
 声音在本地实时合成，示例 WAV 由 [渲染脚本](examples/render.cjs) 生成。运行时无需第三方声浪网站的录音、账号或接口。分发包不包含第三方预览音频或驾驶数据。车型为概念配置，音色、速度、增压和成绩用于体验与联调，未经实车标定。车库、片段和分享使用本地存储、导入导出与系统分享。没有接入第三方账号、付费授权、邀请奖励、邮件或云端托管业务。
 
-## 开源许可
+## 使用许可与署名
 
-PulseBench 采用 [MIT 许可证](LICENSE)。你可以使用、修改、分发和商用本软件。复制或分发软件的全部或实质性部分时，须保留版权声明和许可声明。
+自 3.1.3 起，PulseBench 采用[非商业使用与署名许可协议](LICENSE)。源码公开，允许非商业使用、修改、托管和分发。商业产品、付费交付、广告变现和商业推广须另获权利人书面许可。请使用以下署名，或提供包含同样信息的署名。
+
+> PulseBench © 2026 2631802559<br>
+> https://github.com/2631802559/PulseBench
+
+- 个人在本地使用时，保留原署名和许可文件即可。
+- 接入网站或应用时，在界面、关于页或鸣谢页标明来源。没有界面的项目可写入随附文档。
+- 公开演示、音频或视频时，在作品、片尾或发布说明中标明来源。
+- 二次分发时，附上署名和完整的 `LICENSE` 文件，并说明所做的修改。
+
+[3.1.2 的 MIT 授权](https://github.com/2631802559/PulseBench/blob/21533e9b3b22d15ba89450984777b5f5cd6332a1/LICENSE) 继续适用于按该许可取得的内容。本次换证不追溯改变原授权。
+
+**Noncommercial use only. Attribution required.** Credit PulseBench, 2631802559 and the repository URL above. Commercial use requires separate written permission. See the [bilingual license](LICENSE) for full terms.

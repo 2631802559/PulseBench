@@ -164,6 +164,7 @@
     ["speed 使用 km/h，gear 为挡位，0 表示空挡。可以用转速和油门兼容旧接口，或只发时速和油门让模拟器自动换挡。","Use km/h for speed and 0 for neutral. Send RPM and throttle, or send speed and throttle for automatic shifts."],
     ["填 0 跟随车型设置。限速只影响模拟驾驶。","Set to 0 for the car default. Limit applies to simulated driving."],
     ["备份车库与设置","Back up garage & settings"],
+    ["仅限非商业使用，须标注来源","Noncommercial use only. Attribution required.","Nur für nichtkommerzielle Nutzung mit Quellenangabe.","Usage non commercial uniquement. Attribution obligatoire.","Solo para uso no comercial con atribución.","Solo per uso non commerciale con attribuzione.","Alleen voor niet-commercieel gebruik met bronvermelding.","Yalnızca ticari olmayan kullanım içindir. Kaynak belirtilmelidir.","للاستخدام غير التجاري فقط. يجب ذكر المصدر."],
     ["导入配置","Import setup"],
     ["驾驶帮助与更新记录","Driving help & release notes"],
     ["空格或 W 加速，S 刹车，Q / E 降挡与升挡，R 原地轰油门，F 换气，P 回火。拨片会切换到手动挡。手动低挡长时间撞限转可触发过热模拟。","Space / W accelerates, S brakes, Q / E shift, R revs, F vents and P pops. Paddles engage manual mode. Staying on the limiter in a low gear can trigger overheating."],
